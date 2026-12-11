@@ -1,10 +1,10 @@
 package com.serilum.configurableextramobdrops.util;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.natamus.collective.data.GlobalVariables;
-import com.natamus.collective.functions.DataFunctions;
-import com.natamus.collective.functions.ItemFunctions;
-import com.natamus.collective.functions.StringFunctions;
+import com.serilum.collective.data.GlobalVariables;
+import com.serilum.collective.functions.DataFunctions;
+import com.serilum.collective.functions.ItemFunctions;
+import com.serilum.collective.functions.StringFunctions;
 import com.serilum.configurableextramobdrops.data.Constants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;

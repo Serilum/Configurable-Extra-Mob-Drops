@@ -1,6 +1,6 @@
 package com.serilum.configurableextramobdrops.forge.events;
 
-import com.natamus.collective.functions.WorldFunctions;
+import com.serilum.collective.functions.WorldFunctions;
 import com.serilum.configurableextramobdrops.cmd.CommandCemd;
 import com.serilum.configurableextramobdrops.events.MobDropEvent;
 import net.minecraft.server.level.ServerLevel;

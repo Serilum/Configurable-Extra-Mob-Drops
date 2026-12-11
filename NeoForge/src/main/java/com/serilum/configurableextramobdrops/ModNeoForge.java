@@ -1,7 +1,7 @@
 package com.serilum.configurableextramobdrops;
 
-import com.natamus.collective.check.RegisterMod;
-import com.natamus.collective.check.ShouldLoadCheck;
+import com.serilum.collective.check.RegisterMod;
+import com.serilum.collective.check.ShouldLoadCheck;
 import com.serilum.configurableextramobdrops.neoforge.config.IntegrateNeoForgeConfig;
 import com.serilum.configurableextramobdrops.neoforge.events.NeoForgeMobDropEvent;
 import com.serilum.configurableextramobdrops.util.Reference;

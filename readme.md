@@ -32,7 +32,7 @@
 <p>&nbsp;&nbsp;&nbsp;<span style="font-size:18px">All available config options:</span></p>
 <div class="spoiler" style="margin-left:10px;padding-left:10px">
 <p><span style="font-size:14px"><strong>onlyOneRandomDrop</strong></span><span style="font-size:12px;color:#8a8d91">&nbsp;&nbsp;default false</span><br><span style="font-size:13px">Whether a mob drops only one of its extra drops, picked at random from the ones that passed their drop chance.</span><br><br></p>
-<p>Located in '<em>./config/serilum/configurableextramobdrops/mobdropconfig.txt</em>'.<br><br></p>
+<p>Located in '<em>./config/serilum/configurableextramobdrops/mobdropconfig.txt</em>'.<br>It can also be edited in-game via Mods -&gt; Configurable Extra Mob Drops -&gt; Config, in the 'Extra Config Files' tab.<br><br></p>
 <p><span style="font-size:14px"><strong>Vanilla entities:</strong></span><br><picture><img src="https://cdn.serilum.com/projects/configurable-extra-mob-drops/j.png" alt="" width="1142" height="581"></picture><br><br></p>
 <p><span style="font-size:14px"><strong>And with modded entities from for example Animalium:</strong></span><br><picture><img src="https://cdn.serilum.com/projects/configurable-extra-mob-drops/k.png" alt="" width="1142" height="357"></picture><br><span style="font-size:14px"><strong>A config example where a zombie villager drops a written book with a 50% drop chance:</strong></span><br><picture><img src="https://cdn.serilum.com/projects/configurable-extra-mob-drops/l.png" alt="" width="1265" height="303"></picture><br><br></p>
 <p><span style="font-size:14px"><strong>The result:</strong></span><br><picture><img src="https://cdn.serilum.com/projects/configurable-extra-mob-drops/m.jpg" alt="" width="1000" height="538"></picture></p>

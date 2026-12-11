@@ -2,17 +2,17 @@ package com.serilum.configurableextramobdrops.cmd;
 import com.serilum.configurableextramobdrops.util.Reference;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.natamus.collective.functions.MessageFunctions;
+import com.serilum.collective.functions.MessageFunctions;
 import com.serilum.configurableextramobdrops.util.Util;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -28,7 +28,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class CommandCemd {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("cemd").requires((iCommandSender) -> iCommandSender.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+		dispatcher.register(Commands.literal("cemd").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 			.executes((command) -> {
 				CommandSourceStack source = command.getSource();
 				
@@ -97,25 +97,25 @@ public class CommandCemd {
 				return 1;
 			}))
 			.then(Commands.literal("addhand")
-			.then(Commands.argument("entity-name", StringArgumentType.word())
+			.then(Commands.argument("entity-name", StringArgument.word())
 			.executes((command) -> processAddhand(command, 1.0, new CompoundTag()))
-			.then(Commands.argument("drop-chance", DoubleArgumentType.doubleArg())
-			.executes((command) -> processAddhand(command, DoubleArgumentType.getDouble(command, "drop-chance"), new CompoundTag()))
-			.then(Commands.argument("min-amount", IntegerArgumentType.integer(0, 64))
-			.then(Commands.argument("max-amount", IntegerArgumentType.integer(0, 64))
-			.executes((command) -> processAddhand(command, DoubleArgumentType.getDouble(command, "drop-chance"), getAmountSettings(command)))
-			.then(Commands.argument("enchant-level", IntegerArgumentType.integer(1, 50))
+			.then(Commands.argument("drop-chance", DoubleArgument.doubleArg())
+			.executes((command) -> processAddhand(command, DoubleArgument.getDouble(command, "drop-chance"), new CompoundTag()))
+			.then(Commands.argument("min-amount", IntegerArgument.integer(0, 64))
+			.then(Commands.argument("max-amount", IntegerArgument.integer(0, 64))
+			.executes((command) -> processAddhand(command, DoubleArgument.getDouble(command, "drop-chance"), getAmountSettings(command)))
+			.then(Commands.argument("enchant-level", IntegerArgument.integer(1, 50))
 			.executes((command) -> {
 				CompoundTag dropSettings = getAmountSettings(command);
-				dropSettings.putInt("enchantLevel", IntegerArgumentType.getInteger(command, "enchant-level"));
-				return processAddhand(command, DoubleArgumentType.getDouble(command, "drop-chance"), dropSettings);
+				dropSettings.putInt("enchantLevel", IntegerArgument.getInteger(command, "enchant-level"));
+				return processAddhand(command, DoubleArgument.getDouble(command, "drop-chance"), dropSettings);
 			})))))))
 			.then(Commands.literal("cleardrops")
-			.then(Commands.argument("entity-name", StringArgumentType.word())
+			.then(Commands.argument("entity-name", StringArgument.word())
 			.executes((command) -> {
 				CommandSourceStack source = command.getSource();
 
-				String entityname = StringArgumentType.getString(command, "entity-name").toLowerCase().trim();
+				String entityname = StringArgument.getString(command, "entity-name").toLowerCase().trim();
 				EntityType<?> entitytype = null;
 				
 				for (EntityType<?> et : Util.mobdrops.keySet()) {
@@ -166,8 +166,8 @@ public class CommandCemd {
 	
 	private static CompoundTag getAmountSettings(CommandContext<CommandSourceStack> command) {
 		CompoundTag dropSettings = new CompoundTag();
-		dropSettings.putInt("minAmount", IntegerArgumentType.getInteger(command, "min-amount"));
-		dropSettings.putInt("maxAmount", IntegerArgumentType.getInteger(command, "max-amount"));
+		dropSettings.putInt("minAmount", IntegerArgument.getInteger(command, "min-amount"));
+		dropSettings.putInt("maxAmount", IntegerArgument.getInteger(command, "max-amount"));
 		return dropSettings;
 	}
 
@@ -193,7 +193,7 @@ public class CommandCemd {
 			return 1;
 		}
 		
-		String entityname = StringArgumentType.getString(command, "entity-name").toLowerCase().trim();
+		String entityname = StringArgument.getString(command, "entity-name").toLowerCase().trim();
 		EntityType<?> entitytype = null;
 		
 		for (EntityType<?> et : Util.mobdrops.keySet()) {

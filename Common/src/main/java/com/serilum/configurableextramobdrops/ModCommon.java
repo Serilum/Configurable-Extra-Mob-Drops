@@ -1,6 +1,6 @@
 package com.serilum.configurableextramobdrops;
 
-import com.natamus.collective.config.DuskConfigCustomFile;
+import com.serilum.collective.config.DuskConfigCustomFile;
 import com.serilum.configurableextramobdrops.config.ConfigHandler;
 import com.serilum.configurableextramobdrops.util.Reference;
 import com.serilum.configurableextramobdrops.util.Util;
