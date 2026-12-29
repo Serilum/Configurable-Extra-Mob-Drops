@@ -6,7 +6,7 @@ logoFile="icon.png"
 
 [[mods]]
 modId="configurableextramobdrops"
-version="4.1"
+version="5.0"
 displayName="Configurable Extra Mob Drops"
 displayURL="https://serilum.com/mod/configurable-extra-mob-drops"
 authors="Serilum"
@@ -22,7 +22,7 @@ If you would like to contribute too, check out https://serilum.com/donate Apprec
 [[dependencies.configurableextramobdrops]]
     modId="collective"
     mandatory=true
-    versionRange="[9.2,)"
+    versionRange="[9.10,)"
     ordering="NONE"
     side="BOTH"
 
