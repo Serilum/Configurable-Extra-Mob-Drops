@@ -1,5 +1,6 @@
 package com.serilum.configurableextramobdrops;
 
+import com.natamus.collective.compat.LootViewerCompatibility;
 import com.natamus.collective.config.DuskConfigCustomFile;
 import com.serilum.configurableextramobdrops.config.ConfigHandler;
 import com.serilum.configurableextramobdrops.util.Reference;
@@ -14,5 +15,7 @@ public class ModCommon {
 
 	private static void load() {
 		DuskConfigCustomFile.addText(Reference.MOD_ID, "mobdropconfig.txt", "Mob Drops", "The extra items each mob drops, as item NBT with optional drop settings.", Util::readMobDropConfig, Util::writeMobDropConfig);
+
+		LootViewerCompatibility.registerExtraMobDrops(Util::getExtraMobDrops);
 	}
 }
