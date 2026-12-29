@@ -4,6 +4,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.natamus.collective.data.GlobalVariables;
 import com.natamus.collective.functions.DataFunctions;
 import com.natamus.collective.functions.StringFunctions;
+import com.natamus.collective.objects.ExtraMobDrop;
+import com.serilum.configurableextramobdrops.config.ConfigHandler;
 import com.serilum.configurableextramobdrops.data.Constants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -79,7 +81,7 @@ public class Util {
 
 	@SuppressWarnings("deprecation")
 	public static void loadMobConfigFile() throws IOException {
-		mobdrops = new HashMap<>();
+		HashMap<EntityType<?>, CopyOnWriteArrayList<ItemStack>> loadedMobDrops = new HashMap<>();
 
 		String configContent = "";
 		if (file.isFile()) {
@@ -101,7 +103,7 @@ public class Util {
 			}
 
 			String[] lineSplit = line.split("' : '");
-			if (lineSplit.length < 2) {
+			if (lineSplit.length < 2 || lineSplit[0].isEmpty() || lineSplit[1].isBlank()) {
 				continue;
 			}
 
@@ -109,7 +111,12 @@ public class Util {
 			String itemString = lineSplit[1].trim();
 			itemString = itemString.substring(0, itemString.length() - 1).trim();
 
-			Optional<EntityType<?>> optionalEntityType = BuiltInRegistries.ENTITY_TYPE.getOptional(new ResourceLocation(entityId));
+			ResourceLocation entityResourceLocation = ResourceLocation.tryParse(entityId);
+			if (entityResourceLocation == null) {
+				continue;
+			}
+
+			Optional<EntityType<?>> optionalEntityType = BuiltInRegistries.ENTITY_TYPE.getOptional(entityResourceLocation);
 			if (optionalEntityType.isEmpty()) {
 				continue;
 			}
@@ -129,9 +136,10 @@ public class Util {
 				}
 			}
 
-			mobdrops.put(optionalEntityType.get(), drops);
+			loadedMobDrops.put(optionalEntityType.get(), drops);
 		}
 
+		mobdrops = loadedMobDrops;
 		addMissingEntityTypesToFile(configContent);
 	}
 
@@ -214,17 +222,69 @@ public class Util {
 		return List.of(drops.get(GlobalVariables.random.nextInt(drops.size())));
 	}
 
-	public static boolean passesDropChance(CompoundTag dropSettings) {
+	public static double getDropChance(CompoundTag dropSettings) {
 		if (!dropSettings.contains("dropchance")) {
-			return true;
+			return 1.0;
 		}
 
-		double dropChance = dropSettings.getDouble("dropchance");
+		return Math.min(1.0, dropSettings.getDouble("dropchance"));
+	}
+
+	public static boolean passesDropChance(CompoundTag dropSettings) {
+		double dropChance = getDropChance(dropSettings);
 		if (dropChance >= 1.0) {
 			return true;
 		}
 
 		return GlobalVariables.random.nextDouble() <= dropChance;
+	}
+
+	public static List<ExtraMobDrop> getExtraMobDrops(EntityType<?> entityType) {
+		List<ExtraMobDrop> extraMobDrops = new ArrayList<>();
+		List<ItemStack> extraDrops = mobdrops.getOrDefault(entityType, new CopyOnWriteArrayList<>());
+
+		for (ItemStack extraDrop : extraDrops) {
+			CompoundTag dropSettings = getDropSettings(extraDrop);
+			double dropChance = getDropChance(dropSettings);
+			if (ConfigHandler.onlyOneRandomDrop) {
+				dropChance *= getChanceToBePicked(extraDrop, extraDrops);
+			}
+
+			int minAmount = extraDrop.getCount();
+			int maxAmount = extraDrop.getCount();
+			if (dropSettings.contains("minAmount") && dropSettings.contains("maxAmount")) {
+				minAmount = dropSettings.getInt("minAmount");
+				maxAmount = dropSettings.getInt("maxAmount");
+			}
+
+			extraMobDrops.add(new ExtraMobDrop(withoutDropSettings(extraDrop), dropChance, minAmount, maxAmount, dropSettings.getInt("enchantLevel")));
+		}
+
+		return extraMobDrops;
+	}
+
+	public static double getChanceToBePicked(ItemStack extraDrop, List<ItemStack> extraDrops) {
+		double[] rivalCountChances = new double[extraDrops.size()];
+		rivalCountChances[0] = 1.0;
+
+		for (ItemStack rivalDrop : extraDrops) {
+			if (rivalDrop == extraDrop) {
+				continue;
+			}
+
+			double rivalDropChance = getDropChance(getDropSettings(rivalDrop));
+			for (int rivalCount = extraDrops.size() - 1; rivalCount > 0; rivalCount--) {
+				rivalCountChances[rivalCount] = rivalCountChances[rivalCount] * (1.0 - rivalDropChance) + rivalCountChances[rivalCount - 1] * rivalDropChance;
+			}
+			rivalCountChances[0] *= 1.0 - rivalDropChance;
+		}
+
+		double chanceToBePicked = 0.0;
+		for (int rivalCount = 0; rivalCount < extraDrops.size(); rivalCount++) {
+			chanceToBePicked += rivalCountChances[rivalCount] / (rivalCount + 1);
+		}
+
+		return chanceToBePicked;
 	}
 
 	public static List<ItemStack> getDropStacks(Level level, ItemStack extraDrop) {
